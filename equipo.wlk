@@ -1,0 +1,59 @@
+class Equipo {
+    const jugadoresInternos = #{}
+        
+    method agregarJugador(unJugador) {
+        jugadoresInternos.add(unJugador)
+    }
+    method removerJugador(unJugador) {
+        if (jugadoresInternos.contains(unJugador)) {
+            jugadoresInternos.remove(unJugador)
+        }
+    }
+    method jugadoresValiosos() = jugadoresInternos.filter({j => j.cotizacion() > 1000000})
+    method cotizacionesValiosas() = self.jugadoresValiosos().map({j => j.cotizacion()})
+    method valoracion() = self.cotizacionesValiosas().sum()
+    method potencial()
+        
+    
+}
+class EquipoEuropeo inherits Equipo {
+    var cantidadDeChampions   
+    method ganarChampions() {
+        cantidadDeChampions = cantidadDeChampions + 1
+    }
+    override method potencial(){
+        self.valoracion() * cantidadDeChampions
+       
+        
+    }
+}
+class EquipoConmebol inherits Equipo {
+    var popularidadActual
+    var estiloDeHinchada
+    method cambiarHinchada(nuevaHinchada) {estiloDeHinchada = nuevaHinchada}
+    method asignarPopularidad(nuevaPopularidad) {popularidadActual = nuevaPopularidad}
+    method popularidad() = popularidadActual
+    method tipoDeHinchada() = estiloDeHinchada
+    override method potencial() = self.valoracion() * estiloDeHinchada.motivacion(self.popularidad(), self.valoracion())
+
+}
+    
+object entusiasta {
+  method motivacion(popularidad, valoracion) = popularidad * popularidad
+}
+
+object pechoFrio {
+  method motivacion(popularidad, valoracion) = (popularidad / 10).max(1)
+}
+
+object mercenaria {
+  method motivacion(popularidad, valoracion) = valoracion / 100
+}
+class EquipoEEUU inherits Equipo{
+    const habitantes
+    override method potencial() = self.valoracion() * habitantes
+}
+class EquipoRestoDelMundo inherits Equipo{
+    
+    override method potencial() = self.valoracion()
+}

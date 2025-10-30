@@ -1,0 +1,41 @@
+/*la cotización de los jugadores ya está calculada.
+Boca: Sus jugadores son: Zenón ($10), Merentiel ($7) y Romero ($3)
+y su popularidad es 5. Asumiendo que su hinchada es entusiasta
+el potencial llega a 20 * (5*5) = 500.
+(Si en cambio su hinchada fuera pecho frio, la motivación sería 5/10 = 0.5
+pero se lo redondea a 1, por lo que su potencial sería igual a la valoración
+o sea 20)
+Inter Miami: El plantel esta formado por Messi ($50) Ustari ($2) y varios más
+que no llegan al millón. La población de Miami es de 0.5 millones de habitantes
+por lo que su valoración es de 52 * 0.5 = 26.
+(Si hubiera otro equipo tambien de Miami, pero con un plantel valuado en $100
+haría que su potencial fuera 50)
+Real madrid: Su plantel esta formado por una serie de jugadores que hace que
+su valoración sea de $1360. Considerando las 15 champions ganadas
+su potencial es 1360 * 15 = 20400
+Con estos potenciales de ejemplo, el Real Madrid le gana claramente a todos
+y Boca le gana al Inter Miami. Pero si pasara algo que la hinchada de Boca
+se volviera pecho frío, allí ganaría el Inter Miami.
+Con alguna incorporación o baja en los planteles de los equipos
+podŕian empatar. ¿Es posible que algún equipo de la conmebol
+sin aumentar la cotizacioń de su plantel, le gane al Real Madrid?
+Si, aumentando su popularidad y con una hinchada entusiasta que lo motive.
+*/
+import equipo.*
+import jugadores.*
+describe "test para primera parte" {
+
+    const messi = new Jugador(montoPorPremio = 1500000, nombre = "Messi")
+    const diMaria = new Jugador(montoPorPremio = 2000000, nombre = "Di Maria")
+    const ustari = new Jugador(montoPorPremio = 5000, nombre = "Ustari")
+
+    const river = new EquipoConmebol()
+
+    river.agregarJugador(messi)
+    river.agregarJugador(diMaria)
+    river.agregarJugador(ustari)
+
+    test "el equipo de river tiene un potencial de " {
+        assert.equals(940000, river.potencial())
+    }
+}
