@@ -2,5 +2,7 @@ class Jugador{
      
     const montoPorPremio
     const nombre
-    method cotizacion() = montoPorPremio + nombre.length()
+    method cotizacion(){
+        return montoPorPremio + nombre.length()
+    }
 }

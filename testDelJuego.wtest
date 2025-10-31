@@ -1,41 +1,113 @@
-/*la cotización de los jugadores ya está calculada.
-Boca: Sus jugadores son: Zenón ($10), Merentiel ($7) y Romero ($3)
-y su popularidad es 5. Asumiendo que su hinchada es entusiasta
-el potencial llega a 20 * (5*5) = 500.
-(Si en cambio su hinchada fuera pecho frio, la motivación sería 5/10 = 0.5
-pero se lo redondea a 1, por lo que su potencial sería igual a la valoración
-o sea 20)
-Inter Miami: El plantel esta formado por Messi ($50) Ustari ($2) y varios más
-que no llegan al millón. La población de Miami es de 0.5 millones de habitantes
-por lo que su valoración es de 52 * 0.5 = 26.
-(Si hubiera otro equipo tambien de Miami, pero con un plantel valuado en $100
-haría que su potencial fuera 50)
-Real madrid: Su plantel esta formado por una serie de jugadores que hace que
-su valoración sea de $1360. Considerando las 15 champions ganadas
-su potencial es 1360 * 15 = 20400
-Con estos potenciales de ejemplo, el Real Madrid le gana claramente a todos
-y Boca le gana al Inter Miami. Pero si pasara algo que la hinchada de Boca
-se volviera pecho frío, allí ganaría el Inter Miami.
-Con alguna incorporación o baja en los planteles de los equipos
-podŕian empatar. ¿Es posible que algún equipo de la conmebol
-sin aumentar la cotizacioń de su plantel, le gane al Real Madrid?
-Si, aumentando su popularidad y con una hinchada entusiasta que lo motive.
-*/
+
 import equipo.*
 import jugadores.*
-describe "test para primera parte" {
+import partidos.*
 
-    const messi = new Jugador(montoPorPremio = 1500000, nombre = "Messi")
-    const diMaria = new Jugador(montoPorPremio = 2000000, nombre = "Di Maria")
-    const ustari = new Jugador(montoPorPremio = 5000, nombre = "Ustari")
+describe "test completo con equipos y partido" {
 
-    const river = new EquipoConmebol()
+    test "simulación de equipos y partido" {
+        //  Jugadores
+        const messi = new Jugador(nombre = "Messi", montoPorPremio = 1500000)     // cotiza: 1500005
+        const diMaria = new Jugador(nombre = "Di Maria", montoPorPremio = 2000000) // cotiza: 2000008
+        const ustari = new Jugador(nombre = "Ustari", montoPorPremio = 5000)       // cotiza: 5006
 
-    river.agregarJugador(messi)
-    river.agregarJugador(diMaria)
-    river.agregarJugador(ustari)
+        //  Equipo Conmebol
+        const river = new EquipoConmebol( nombre = "river" )
+        river.agregarJugador(messi)
+        river.agregarJugador(diMaria)
+        river.agregarJugador(ustari)
+        river.cambiarHinchada(pechoFrio)
+        river.asignarPopularidad(500)
 
-    test "el equipo de river tiene un potencial de " {
-        assert.equals(940000, river.potencial())
+        //  Equipo EEUU
+        const usaTeam = new EquipoEEUU(habitantes = 100, nombre = "miami")
+        usaTeam.agregarJugador(messi)
+        usaTeam.agregarJugador(ustari)
+
+        //  Equipo Europeo
+        const madrid = new EquipoEuropeo(nombre = "madrid")
+        madrid.agregarJugador(diMaria)
+        madrid.ganarChampions()  // 1 Champions
+
+        //  Equipo RestoDelMundo
+        const resto = new EquipoRestoDelMundo(nombre = "resto")
+        resto.agregarJugador(ustari)
+
+        // 🧪 Validaciones
+        assert.equals(3, river.jugadoresValiosos().size())  // todos superan cotización > 100
+        assert.equals(3505019, river.valoracion())          // suma de cotizaciones
+        assert.equals(50, pechoFrio.motivacion(500, river.valoracion()))
+        assert.equals(3505019 * 50, river.potencial())      // = 175250950
+
+        assert.equals(2, usaTeam.jugadoresValiosos().size())
+        assert.equals(messi.cotizacion() + ustari.cotizacion(), usaTeam.valoracion())
+        assert.equals((1500005 + 5006) * 100, usaTeam.potencial())  // = 150501100
+
+        assert.equals(1, madrid.jugadoresValiosos().size())
+        assert.equals(diMaria.cotizacion(), madrid.valoracion())
+        assert.equals(2000008 * 2, madrid.potencial())  // = 2000008
+
+        assert.equals(1, resto.jugadoresValiosos().size())
+        assert.equals(ustari.cotizacion(), resto.valoracion())
+        assert.equals(5006, resto.potencial())
+
+        //  Partido
+        const superClasico = new Partido()
+        assert.equals("river", superClasico.resultado(river, madrid))  // river gana por potencial
+        assert.equals("madrid", superClasico.resultado(resto, madrid))  // ninguno supera al otro por 20%
     }
+    test "empate entre equipos parejos" {
+    const equipoA = new EquipoConmebol(nombre = "A")
+    const equipoB = new EquipoConmebol(nombre = "B")
+
+    const jugador = new Jugador(nombre = "Parejo", montoPorPremio = 1000000)
+    equipoA.agregarJugador(jugador)
+    equipoB.agregarJugador(jugador)
+
+    equipoA.asignarPopularidad(100)
+    equipoB.asignarPopularidad(100)
+
+    equipoA.cambiarHinchada(entusiasta)
+    equipoB.cambiarHinchada(entusiasta)
+
+    const partido = new Partido()
+    assert.equals("empate", partido.resultado(equipoA, equipoB))
+ }
+  test "cambio de hinchada afecta potencial" {
+    const boca = new EquipoConmebol(nombre = "Boca")
+    const jugador = new Jugador(nombre = "Jugador", montoPorPremio = 1000000)
+    boca.agregarJugador(jugador)
+    boca.asignarPopularidad(100)
+
+    boca.cambiarHinchada(pechoFrio)
+    const potencialFrio = boca.potencial()
+
+    boca.cambiarHinchada(entusiasta)
+    const potencialEntusiasta = boca.potencial()
+
+    assert.that(potencialEntusiasta > potencialFrio)
+}
+  test "remover jugador más valioso por guerra comercial" {
+    const equipo = new EquipoConmebol(nombre = "Impactado")
+    const j1 = new Jugador(nombre = "Top", montoPorPremio = 1000000)
+    const j2 = new Jugador(nombre = "Medio", montoPorPremio = 500000)
+    equipo.agregarJugador(j1)
+    equipo.agregarJugador(j2)
+
+    equipo.removerJugador(j1)
+    assert.notThat(equipo.jugadoresValiosos().contains(j1))
+    assert.equals(j2.cotizacion(), equipo.valoracion())
+}
+  test "estilo fanatica funciona sin romper nada" {
+    const equipo = new EquipoConmebol(nombre = "Fan")
+    const jugador = new Jugador(nombre = "Jugador", montoPorPremio = 1000000)
+    equipo.agregarJugador(jugador)
+    equipo.asignarPopularidad(100)
+    equipo.cambiarHinchada(fanatica)
+
+    assert.equals(
+    equipo.valoracion() * ((100 + equipo.valoracion()) / 2),
+    equipo.potencial()
+)
+  }
 }
