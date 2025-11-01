@@ -1,4 +1,6 @@
 import jugadores.*
+import partidos.*
+import grupos.*
 class Equipo {
     var property nombre 
     
@@ -16,9 +18,13 @@ class Equipo {
     method cotizacionesValiosas() = self.jugadoresValiosos().map({j => j.cotizacion()})
     method valoracion() = self.cotizacionesValiosas().sum()
     method potencial()
-    
-        
-    
+    method esConmebol() = false
+
+    method jugadoresInternos() = jugadoresInternos
+    method jugadorMasCaro() {
+        return self.jugadoresInternos().max({ j => j.cotizacion() })
+}
+
 }
 class EquipoEuropeo inherits Equipo {
     
@@ -39,7 +45,7 @@ class EquipoConmebol inherits Equipo {
     method popularidad() = popularidadActual
     method tipoDeHinchada() = estiloDeHinchada
     override method potencial() = self.valoracion() * estiloDeHinchada.motivacion(self.popularidad(), self.valoracion())
-    
+    override method esConmebol() = true
 }
     
 object entusiasta {

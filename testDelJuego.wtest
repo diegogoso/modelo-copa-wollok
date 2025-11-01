@@ -2,6 +2,7 @@
 import equipo.*
 import jugadores.*
 import partidos.*
+import grupos.*
 
 describe "test completo con equipos y partido" {
 
@@ -110,4 +111,31 @@ describe "test completo con equipos y partido" {
     equipo.potencial()
 )
   }
+
+  test "levantarMigracion afecta solo a equipos Conmebol" {
+  var grupo = new Grupo()
+
+  var boca = new EquipoConmebol(nombre = "Boca", popularidadActual = 5, estiloDeHinchada = mercenaria)
+  var river = new EquipoConmebol(nombre = "River", popularidadActual = 3, estiloDeHinchada = pechoFrio)
+  var racing = new EquipoConmebol(nombre = "Racing", popularidadActual = 2, estiloDeHinchada = entusiasta)
+  var madrid = new EquipoEuropeo(nombre = "Real Madrid", cantidadDeChampions = 14)
+
+  grupo.agregarEquipo(boca)
+  grupo.agregarEquipo(river)
+  grupo.agregarEquipo(racing)
+  grupo.agregarEquipo(madrid)
+
+  grupo.levantarMigracion(2)
+
+  // Verificamos popularidad
+  assert.equals(boca.popularidad(), 7) // 5 + 2
+  assert.equals(river.popularidad(), 5) // 3 + 2
+  assert.equals(racing.popularidad(), 4) // 2 + 2
+  assert.equals(madrid.valoracion(), madrid.valoracion()) // sin cambios
+
+  // Verificamos cambio de hinchada
+  assert.equals(boca.tipoDeHinchada(), pechoFrio)     // era mercenaria → pechoFrio
+  assert.equals(river.tipoDeHinchada(), entusiasta)   // era pechoFrio → entusiasta
+  assert.equals(racing.tipoDeHinchada(), entusiasta)  // ya era entusiasta → sigue igual
+}
 }
